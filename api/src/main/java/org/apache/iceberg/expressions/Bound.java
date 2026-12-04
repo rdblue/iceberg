@@ -30,18 +30,12 @@ public interface Bound<T> {
    * Returns the underlying reference.
    *
    * @return the first reference if the expression has one and only one, null if it has none
+   * @deprecated will be removed in 2.0.0
    */
   @Deprecated
   default BoundReference<?> ref() {
-    return null; // TODO: refs().isEmpty() ? null : refs().get(0);
+    return null;
   }
-
-  /**
-   * Returns underlying references in a list.
-   *
-   * @return a list of references in this expression tree
-   */
-  // List<BoundReference<?>> refs();
 
   /**
    * Produce a value from the struct for this expression.
