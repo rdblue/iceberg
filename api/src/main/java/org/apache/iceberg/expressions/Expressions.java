@@ -406,19 +406,19 @@ public class Expressions {
       FunctionReference function, Expression... arguments) {
     if (IcebergFunctions.CATALOG.equals(function.catalog())
         && function.identifier().length() == 1) {
-      if ("bucket".equals(function.name()) && arguments.length == 2) {
+      if ("bucket".equalsIgnoreCase(function.name()) && arguments.length == 2) {
         Integer numBuckets = asInt(arguments[0]);
         UnboundReference<S> ref = asRef(arguments[1]);
         if (numBuckets != null && ref != null) {
           return (UnboundApply<T, ?>) new UnboundTransform<>(ref, Transforms.bucket(numBuckets));
         }
-      } else if ("truncate".equals(function.name()) && arguments.length == 2) {
+      } else if ("truncate".equalsIgnoreCase(function.name()) && arguments.length == 2) {
         Integer width = asInt(arguments[0]);
         UnboundReference<T> ref = asRef(arguments[1]);
         if (width != null && ref != null) {
           return new UnboundTransform<>(ref, Transforms.truncate(width));
         }
-      } else if ("extract".equals(function.name()) && arguments.length == 3) {
+      } else if ("extract".equalsIgnoreCase(function.name()) && arguments.length == 3) {
         UnboundReference<T> ref = asRef(arguments[0]);
         String path = asString(arguments[1]);
         String type = asString(arguments[2]);
