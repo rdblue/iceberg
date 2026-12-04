@@ -21,7 +21,7 @@ package org.apache.iceberg.expressions;
 import org.apache.iceberg.StructLike;
 
 public abstract class BoundPredicate<T> extends Predicate<T, BoundTerm<T>, BoundValueExpression<T>>
-    implements Bound<Boolean>, BoundExpression<Boolean> {
+    implements Bound<Boolean> {
   BoundPredicate(Operation op, BoundValueExpression<T> left) {
     super(op, left);
   }

@@ -27,10 +27,10 @@ import org.apache.iceberg.types.Types;
 
 public class UnboundTransform<S, T> implements UnboundApply<T, BoundTerm<T>>, UnboundTerm<T> {
   private final FunctionReference function;
-  private final NamedReference<S> ref;
+  private final UnboundReference<S> ref;
   private final Transform<S, T> transform;
 
-  UnboundTransform(NamedReference<S> ref, Transform<S, T> transform) {
+  UnboundTransform(UnboundReference<S> ref, Transform<S, T> transform) {
     this.function = toFunctionReference(transform);
     this.ref = ref;
     this.transform = transform;
@@ -38,7 +38,7 @@ public class UnboundTransform<S, T> implements UnboundApply<T, BoundTerm<T>>, Un
 
   @Override
   public NamedReference<S> ref() {
-    return ref;
+    return ref instanceof NamedReference ? (NamedReference<S>) ref : null;
   }
 
   public Transform<S, T> transform() {
@@ -64,7 +64,8 @@ public class UnboundTransform<S, T> implements UnboundApply<T, BoundTerm<T>>, Un
   @Override
   public BoundTransform<S, T> bind(
       Schema schema, boolean caseSensitive, FunctionBinder functionBinder) {
-    BoundReference<S> boundRef = ref.bind(schema, caseSensitive, functionBinder);
+    BoundReference<S> boundRef =
+        (BoundReference<S>) ref.bind(schema, caseSensitive, functionBinder);
 
     try {
       ValidationException.check(

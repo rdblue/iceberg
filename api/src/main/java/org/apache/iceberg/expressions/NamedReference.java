@@ -23,7 +23,7 @@ import org.apache.iceberg.exceptions.ValidationException;
 import org.apache.iceberg.relocated.com.google.common.base.Preconditions;
 import org.apache.iceberg.types.Types;
 
-public class NamedReference<T> implements UnboundTerm<T>, Reference<T> {
+public class NamedReference<T> implements UnboundReference<T> {
   private final String name;
 
   NamedReference(String name) {

@@ -26,6 +26,7 @@ import org.apache.iceberg.relocated.com.google.common.base.Preconditions;
 import org.apache.iceberg.relocated.com.google.common.collect.Lists;
 import org.apache.iceberg.transforms.Transform;
 import org.apache.iceberg.transforms.Transforms;
+import org.apache.iceberg.transforms.UnknownTransform;
 import org.apache.iceberg.util.NaNUtil;
 
 /** Factory methods for creating {@link Expression expressions}. */
@@ -400,9 +401,50 @@ public class Expressions {
    * @param <T> the Java type produced by the function
    * @return an unbound function call
    */
-  public static <T> UnboundApply<T, ?> apply(FunctionReference function, Expression... arguments) {
-    // TODO: replace named transforms with UnboundTransform
+  @SuppressWarnings("unchecked")
+  public static <S, T> UnboundApply<T, ?> apply(
+      FunctionReference function, Expression... arguments) {
+    if (IcebergFunctions.CATALOG.equals(function.catalog())
+        && function.identifier().length() == 1) {
+      if ("bucket".equals(function.name()) && arguments.length == 2) {
+        Integer numBuckets = asInt(arguments[0]);
+        UnboundReference<S> ref = asRef(arguments[1]);
+        if (numBuckets != null && ref != null) {
+          return (UnboundApply<T, ?>) new UnboundTransform<>(ref, Transforms.bucket(numBuckets));
+        }
+      } else if ("truncate".equals(function.name())) {
+        Integer width = asInt(arguments[0]);
+        UnboundReference<T> ref = asRef(arguments[1]);
+        if (width != null && ref != null) {
+          return new UnboundTransform<>(ref, Transforms.truncate(width));
+        }
+      } else if (arguments.length == 1) {
+        UnboundReference<S> ref = asRef(arguments[0]);
+        Transform<S, T> transform = (Transform<S, T>) Transforms.fromString(function.name());
+        if (ref != null && !(transform instanceof UnknownTransform)) {
+          return new UnboundTransform<>(ref, transform);
+        }
+      }
+    }
+
     return new UnboundApplyFunction<>(function, Lists.newArrayList(arguments));
+  }
+
+  private static Integer asInt(Expression expr) {
+    if (expr instanceof Literals.IntegerLiteral lit) {
+      return lit.value();
+    }
+
+    return null;
+  }
+
+  @SuppressWarnings("unchecked")
+  private static <T> UnboundReference<T> asRef(Expression expr) {
+    if (expr instanceof UnboundReference<?> unbound) {
+      return (UnboundReference<T>) unbound;
+    }
+
+    return null;
   }
 
   /**

@@ -18,10 +18,4 @@
  */
 package org.apache.iceberg.expressions;
 
-/**
- * Represents any expression that is bound and can be used in expressions where a bound instance is
- * required (e.g. arguments to a {@link BoundApply}).
- *
- * @param <T> return type of the expression
- */
-public interface BoundExpression<T> extends Expression, Bound<T> {}
+public interface UnboundReference<T> extends Reference<T>, UnboundTerm<T> {}

@@ -30,7 +30,7 @@ import org.apache.iceberg.types.Types;
  *
  * @param <T> the Java type of values produced by the referenced field
  */
-public class IdReference<T> implements Reference<T>, UnboundValueExpression<T, BoundReference<T>> {
+public class IdReference<T> implements UnboundReference<T> {
   private final int fieldId;
 
   IdReference(int fieldId) {
