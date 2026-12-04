@@ -542,27 +542,32 @@ public class ExpressionParser {
     return JsonUtil.parse(json, node -> booleanExprFromJson(node, schema));
   }
 
-  public static Expression expressionFromJson(JsonNode json, Schema schema) {
-    return booleanExprFromJson(json, null);
+  /**
+   * Parses a boolean expression, such as a test, comparison, and/or/not combinations.
+   *
+   * @param json a JSON string
+   * @return a value expression
+   * @throws IllegalArgumentException if the JSON is not a valid boolean expression
+   */
+  public static BooleanExpression parseBooleanExpr(String json) {
+    Preconditions.checkArgument(null != json, "Cannot parse value expression from null object");
+    return JsonUtil.parse(json, node -> booleanExprFromJson(node, null));
   }
 
   /**
    * Parses a value expression, such as a function call, a reference, or a literal.
-   *
-   * <p>A literal without a data type is parsed as a long, double, string, or boolean.
    *
    * @param json a JSON string
    * @return a value expression
    * @throws IllegalArgumentException if the JSON is not a valid value expression
    */
-  static ValueExpression valueExprFromJson(String json) {
+  public static ValueExpression parseValueExpr(String json) {
+    Preconditions.checkArgument(null != json, "Cannot parse value expression from null object");
     return JsonUtil.parse(json, ExpressionParser::valueExprFromJson);
   }
 
   /**
    * Parses a value expression, such as a function call, a reference, or a literal.
-   *
-   * <p>A literal without a data type is parsed as a long, double, string, or boolean.
    *
    * @param json a JSON node
    * @return a value expression
@@ -571,35 +576,6 @@ public class ExpressionParser {
   static ValueExpression valueExprFromJson(JsonNode json) {
     Preconditions.checkArgument(null != json, "Cannot parse value expression from null object");
     return valueExpression(json, null);
-  }
-
-  /**
-   * Parses a value expression for a value of the given type, such as a field's write default.
-   *
-   * <p>A JSON object with a {@code type} field is parsed as a value expression, and a literal in
-   * that form without a data type is parsed as the given type. Any other JSON is a constant in the
-   * single-value serialization of the given type.
-   *
-   * @param json a JSON node
-   * @param type the type of value the expression produces
-   * @return a value expression
-   * @throws IllegalArgumentException if the JSON is not a valid value expression or a constant of
-   *     the given primitive type
-   */
-  public static ValueExpression valueExprFromJson(JsonNode json, Type type) {
-    Preconditions.checkArgument(null != json, "Cannot parse value expression from null object");
-    Preconditions.checkArgument(null != type, "Invalid type: null");
-    if (json.isObject() && json.has(TYPE)) {
-      if (LITERAL.equalsIgnoreCase(JsonUtil.getString(TYPE, json))) {
-        return literal(json, type);
-      }
-
-      return valueExpression(json, null);
-    }
-
-    Preconditions.checkArgument(
-        type.isPrimitiveType(), "Cannot parse %s constant as a literal: %s", type, json);
-    return typedLiteral(type, json);
   }
 
   static BooleanExpression booleanExprFromJson(JsonNode json, Schema schema) {
