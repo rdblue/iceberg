@@ -328,6 +328,11 @@ public class Expressions {
   }
 
   static <T> UnboundPredicate<T> predicate(
+      Operation op, UnboundValueExpression<T, ?> expr, Literal<T> literal) {
+    return new UnboundPredicate<>(op, expr, literal);
+  }
+
+  static <T> UnboundPredicate<T> predicate(
       Operation op, UnboundValueExpression<T, ?> expr, List<Literal<T>> literals) {
     return new UnboundPredicate<>(op, expr, literals);
   }

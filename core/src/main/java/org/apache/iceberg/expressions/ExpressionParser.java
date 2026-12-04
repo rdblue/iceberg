@@ -674,13 +674,13 @@ public class ExpressionParser {
       UnboundTerm<T> term = term(JsonUtil.get(TERM, node));
       Type typeHint = termType(term, schema);
       Literal<T> value = literal(JsonUtil.get(VALUE, node), typeHint);
-      return Expressions.predicate(op, term, ImmutableList.of(value));
+      return Expressions.predicate(op, term, value);
     }
 
     UnboundValueExpression<T, ?> left = applyOrReferenceFromJson(JsonUtil.get(LEFT, node), schema);
     Literal<T> right = literal(JsonUtil.get(RIGHT, node));
 
-    return Expressions.predicate(op, left, List.of(right));
+    return Expressions.predicate(op, left, right);
   }
 
   private static <T> UnboundPredicate<T> setPredicateFromJson(
@@ -727,35 +727,6 @@ public class ExpressionParser {
         "Cannot parse reference (requires string or object): " + node);
   }
 
-  //  @SuppressWarnings("unchecked")
-  //  private static <T> UnboundTerm<T> transformTerm(UnboundApply<?, ?> apply) {
-  //    FunctionReference function = apply.function();
-  //    String name = function.name().toLowerCase(Locale.ROOT);
-  //    if (!ICEBERG_FUNCTIONS.equalsIgnoreCase(function.catalog())
-  //        || function.identifier().length() != 1
-  //        || !TRANSFORM_FUNCTIONS.contains(name)) {
-  //      return null;
-  //    }
-  //
-  //    boolean hasWidth = name.equals("bucket") || name.equals("truncate");
-  //    int refPos = hasWidth ? 1 : 0;
-  //    List<Expression> args = apply.arguments();
-  //    if (args.size() != refPos + 1 || !(args.get(refPos) instanceof NamedReference<?> ref)) {
-  //      return null;
-  //    }
-  //
-  //    String transform = name;
-  //    if (hasWidth) {
-  //      if (!(args.get(0) instanceof Literal<?> lit) || !(lit.value() instanceof Integer width)) {
-  //        return null;
-  //      }
-  //
-  //      transform = name + "[" + width + "]";
-  //    }
-  //
-  //    return (UnboundTerm<T>) Expressions.transform(ref.name(), Transforms.fromString(transform));
-  //  }
-
   private static Type termType(UnboundTerm<?> term, Schema schema) {
     return schema != null ? term.bind(schema, false, IcebergFunctions.INSTANCE).type() : null;
   }
@@ -790,7 +761,7 @@ public class ExpressionParser {
     Preconditions.checkArgument(
         !node.isArray(), "Cannot parse value expression from array: %s", node);
 
-    return literal(node);
+    return untypedLiteral(node);
   }
 
   private static <T> UnboundValueExpression<T, ?> reference(JsonNode node) {
