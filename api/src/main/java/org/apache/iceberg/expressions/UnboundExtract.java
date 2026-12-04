@@ -18,33 +18,40 @@
  */
 package org.apache.iceberg.expressions;
 
+import java.util.List;
+import org.apache.iceberg.Schema;
 import org.apache.iceberg.exceptions.ValidationException;
+import org.apache.iceberg.relocated.com.google.common.collect.ImmutableList;
 import org.apache.iceberg.types.Type;
 import org.apache.iceberg.types.Types;
 
-public class UnboundExtract<T> implements UnboundTerm<T> {
+public class UnboundExtract<T> implements UnboundApply<T, BoundTerm<T>>, UnboundTerm<T> {
+  private static final FunctionReference EXTRACT =
+      Expressions.function("iceberg_catalog", "extract");
   private final NamedReference<?> ref;
   private final String path;
   private final Type.PrimitiveType type;
+  private final List<Expression> arguments;
 
   public UnboundExtract(NamedReference<?> ref, String path, String type) {
     this.ref = ref;
     this.path = path;
     this.type = Types.fromPrimitiveString(type);
+    this.arguments = ImmutableList.of(ref, Expressions.lit(path), Expressions.lit(type));
     // verify that the path is well-formed
     PathUtil.parse(path);
   }
 
   @Override
-  public BoundTerm<T> bind(Types.StructType struct, boolean caseSensitive) {
-    BoundReference<?> boundRef = ref.bind(struct, caseSensitive);
+  public BoundTerm<T> bind(Schema schema, boolean caseSensitive, FunctionBinder functionBinder) {
+    BoundReference<?> boundRef = ref.bind(schema, caseSensitive, functionBinder);
     ValidationException.check(
         Types.VariantType.get().equals(boundRef.type()),
         "Cannot bind extract, not a variant: %s",
         boundRef.name());
     ValidationException.check(
         !type.equals(Types.UnknownType.get()), "Invalid type to extract: unknown");
-    return new BoundExtract<>(boundRef, path, type);
+    return new BoundExtract<>(boundRef, path, type, arguments);
   }
 
   @Override
@@ -58,6 +65,16 @@ public class UnboundExtract<T> implements UnboundTerm<T> {
 
   public Type type() {
     return type;
+  }
+
+  @Override
+  public FunctionReference function() {
+    return EXTRACT;
+  }
+
+  @Override
+  public List<Expression> arguments() {
+    return arguments;
   }
 
   @Override

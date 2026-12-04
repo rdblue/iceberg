@@ -68,7 +68,7 @@ public abstract class BoundExpressionTreeVisitor<R> {
       return visitor.transform(transform, () -> visit(transform.ref(), visitor));
     } else if (expr instanceof BoundExtract<?> extract) {
       return visitor.extract(extract, () -> visit(extract.ref(), visitor));
-    } else if (expr instanceof BoundApply<?> apply) {
+    } else if (expr instanceof BoundApplyFunction<?> apply) {
       List<Supplier<R>> arguments =
           apply.arguments().stream().map(arg -> (Supplier<R>) () -> visit(arg, visitor)).toList();
       return visitor.apply(apply, arguments);

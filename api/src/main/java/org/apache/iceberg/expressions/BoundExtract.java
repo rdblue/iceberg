@@ -18,18 +18,25 @@
  */
 package org.apache.iceberg.expressions;
 
+import java.util.List;
 import org.apache.iceberg.StructLike;
+import org.apache.iceberg.catalog.CatalogObjectIdentifier;
 import org.apache.iceberg.types.Type;
 
-public class BoundExtract<T> implements BoundTerm<T> {
+public class BoundExtract<T> implements BoundApply<T>, BoundTerm<T> {
+  private static final CatalogObjectIdentifier EXTRACT = CatalogObjectIdentifier.of("extract");
   private final BoundReference<?> ref;
   private final String path;
   private final Type type;
+  private final BoundFunctionReference<T> function;
+  private final List<Expression> arguments;
 
-  BoundExtract(BoundReference<?> ref, String path, Type type) {
+  BoundExtract(BoundReference<?> ref, String path, Type type, List<Expression> arguments) {
     this.ref = ref;
     this.path = PathUtil.toNormalizedPath(PathUtil.parse(path));
     this.type = type;
+    this.function = new BoundFunctionReference<>("iceberg_catalog", EXTRACT, type);
+    this.arguments = arguments;
   }
 
   @Override
@@ -44,6 +51,16 @@ public class BoundExtract<T> implements BoundTerm<T> {
   @Override
   public Type type() {
     return type;
+  }
+
+  @Override
+  public BoundFunctionReference<?> function() {
+    return function;
+  }
+
+  @Override
+  public List<Expression> arguments() {
+    return arguments;
   }
 
   @Override

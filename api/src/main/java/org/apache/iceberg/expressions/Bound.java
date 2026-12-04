@@ -29,13 +29,19 @@ public interface Bound<T> {
   /**
    * Returns the underlying reference.
    *
-   * @return the underlying reference
-   * @throws UnsupportedOperationException if this expression does not have a reference
+   * @return the first reference if the expression has one and only one, null if it has none
    */
+  @Deprecated
   default BoundReference<?> ref() {
-    throw new UnsupportedOperationException(
-        getClass().getSimpleName() + " does not have a reference");
+    return null; // TODO: refs().isEmpty() ? null : refs().get(0);
   }
+
+  /**
+   * Returns underlying references in a list.
+   *
+   * @return a list of references in this expression tree
+   */
+  // List<BoundReference<?>> refs();
 
   /**
    * Produce a value from the struct for this expression.

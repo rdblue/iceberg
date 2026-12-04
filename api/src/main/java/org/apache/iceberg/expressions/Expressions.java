@@ -34,7 +34,16 @@ public class Expressions {
 
   public static Expression and(Expression left, Expression right) {
     Preconditions.checkNotNull(left, "Left expression cannot be null.");
+    Preconditions.checkArgument(
+        left instanceof BooleanExpression,
+        "Invalid left expression, must be a boolean expression: %s",
+        left);
     Preconditions.checkNotNull(right, "Right expression cannot be null.");
+    Preconditions.checkArgument(
+        right instanceof BooleanExpression,
+        "Invalid right expression, must be a boolean expression: %s",
+        right);
+
     if (left == alwaysFalse() || right == alwaysFalse()) {
       return alwaysFalse();
     } else if (left == alwaysTrue()) {
@@ -42,7 +51,8 @@ public class Expressions {
     } else if (right == alwaysTrue()) {
       return left;
     }
-    return new And(left, right);
+
+    return new And((BooleanExpression) left, (BooleanExpression) right);
   }
 
   public static Expression and(Expression left, Expression right, Expression... expressions) {
@@ -51,7 +61,16 @@ public class Expressions {
 
   public static Expression or(Expression left, Expression right) {
     Preconditions.checkNotNull(left, "Left expression cannot be null.");
+    Preconditions.checkArgument(
+        left instanceof BooleanExpression,
+        "Invalid left expression, must be a boolean expression: %s",
+        left);
     Preconditions.checkNotNull(right, "Right expression cannot be null.");
+    Preconditions.checkArgument(
+        right instanceof BooleanExpression,
+        "Invalid right expression, must be a boolean expression: %s",
+        right);
+
     if (left == alwaysTrue() || right == alwaysTrue()) {
       return alwaysTrue();
     } else if (left == alwaysFalse()) {
@@ -59,11 +78,17 @@ public class Expressions {
     } else if (right == alwaysFalse()) {
       return left;
     }
-    return new Or(left, right);
+
+    return new Or((BooleanExpression) left, (BooleanExpression) right);
   }
 
   public static Expression not(Expression child) {
     Preconditions.checkNotNull(child, "Child expression cannot be null.");
+    Preconditions.checkArgument(
+        child instanceof BooleanExpression,
+        "Invalid child expression, must be a boolean expression: %s",
+        child);
+
     if (child == alwaysTrue()) {
       return alwaysFalse();
     } else if (child == alwaysFalse()) {
@@ -71,7 +96,8 @@ public class Expressions {
     } else if (child instanceof Not) {
       return ((Not) child).child();
     }
-    return new Not(child);
+
+    return new Not((BooleanExpression) child);
   }
 
   @SuppressWarnings("unchecked")
@@ -279,92 +305,30 @@ public class Expressions {
   }
 
   public static <T> UnboundPredicate<T> predicate(Operation op, UnboundTerm<T> expr) {
+    Preconditions.checkArgument(
+        op == Operation.IS_NULL
+            || op == Operation.NOT_NULL
+            || op == Operation.IS_NAN
+            || op == Operation.NOT_NAN,
+        "Cannot create %s predicate without a value",
+        op);
     return new UnboundPredicate<>(op, expr);
   }
 
-  /**
-   * Creates a predicate that tests a value expression, like {@code is_null(f(x))}.
-   *
-   * <p>A term, like a named reference or a transform, produces the same predicate as {@link
-   * #predicate(Operation, UnboundTerm)}.
-   *
-   * @param op a unary test: {@code IS_NULL}, {@code NOT_NULL}, {@code IS_NAN}, or {@code NOT_NAN}
-   * @param child the value expression to test
-   * @param <T> the Java type of the tested value
-   * @return an unbound predicate
-   * @throws IllegalArgumentException if the operation is not a unary test
-   */
-  public static <T> UnboundPredicate<T> predicate(Operation op, ValueExpression<T> child) {
+  static <T> UnboundPredicate<T> predicate(Operation op, UnboundValueExpression<T, ?> expr) {
     Preconditions.checkArgument(
-        UnboundPredicate.isUnaryTest(op), "Invalid operation for unary test: %s", op);
-    if (child instanceof UnboundTerm<T> term) {
-      return new UnboundPredicate<>(op, term);
-    }
-
-    return new UnboundPredicate<>(op, child);
+        op == Operation.IS_NULL
+            || op == Operation.NOT_NULL
+            || op == Operation.IS_NAN
+            || op == Operation.NOT_NAN,
+        "Cannot create %s predicate without a value",
+        op);
+    return new UnboundPredicate<>(op, expr);
   }
 
-  /**
-   * Creates a predicate that compares two value expressions, like {@code a < b}.
-   *
-   * <p>A term, like a named reference or a transform, compared with a literal produces the same
-   * predicate as the term and literal factories, such as {@link #lessThan(UnboundTerm, Object)}.
-   *
-   * @param op a comparison: {@code LT}, {@code LT_EQ}, {@code GT}, {@code GT_EQ}, {@code EQ},
-   *     {@code NOT_EQ}, {@code STARTS_WITH}, or {@code NOT_STARTS_WITH}
-   * @param left the left value expression
-   * @param right the right value expression
-   * @param <T> the Java type of the compared values
-   * @return an unbound predicate
-   * @throws IllegalArgumentException if the operation is not a comparison or a literal is NaN
-   */
-  public static <T> UnboundPredicate<T> predicate(
-      Operation op, ValueExpression<T> left, ValueExpression<T> right) {
-    Preconditions.checkArgument(
-        UnboundPredicate.isComparison(op), "Invalid operation for comparison: %s", op);
-    Preconditions.checkArgument(
-        !isNaNLiteral(left) && !isNaNLiteral(right),
-        "Invalid expression literal: NaN, use isNaN or notNaN instead");
-    if (left instanceof UnboundTerm<T> term && right instanceof Literal<T> lit) {
-      return new UnboundPredicate<>(op, term, lit);
-    }
-
-    return new UnboundPredicate<>(op, left, right);
-  }
-
-  /**
-   * Creates a predicate that tests whether a value expression is in a set of values, like {@code
-   * f(x) IN (1, 2, 3)}.
-   *
-   * <p>A term, like a named reference or a transform, produces the same predicate as {@link
-   * #predicate(Operation, UnboundTerm, Iterable)}.
-   *
-   * @param op a set test: {@code IN} or {@code NOT_IN}
-   * @param child the value expression to test
-   * @param values the set of values
-   * @param <T> the Java type of the tested value
-   * @return an unbound predicate
-   * @throws IllegalArgumentException if the operation is not a set test or a value is invalid
-   */
-  public static <T> UnboundPredicate<T> predicate(
-      Operation op, ValueExpression<T> child, Iterable<T> values) {
-    Preconditions.checkArgument(
-        UnboundPredicate.isSetTest(op), "Invalid operation for set test: %s", op);
-    Preconditions.checkArgument(values != null, "Invalid values: null");
-    if (child instanceof UnboundTerm<T> term) {
-      return new UnboundPredicate<>(op, term, values);
-    }
-
-    List<Literal<T>> literals = Lists.newArrayList();
-    for (T value : values) {
-      literals.add(Literals.from(value));
-    }
-
-    return new UnboundPredicate<>(op, child, literals);
-  }
-
-  private static boolean isNaNLiteral(ValueExpression<?> expr) {
-    return expr instanceof Literal<?> lit && NaNUtil.isNaN(lit.value());
+  static <T> UnboundPredicate<T> predicate(
+      Operation op, UnboundValueExpression<T, ?> expr, List<Literal<T>> literals) {
+    return new UnboundPredicate<>(op, expr, literals);
   }
 
   public static True alwaysTrue() {
@@ -416,17 +380,6 @@ public class Expressions {
   }
 
   /**
-   * Creates a reference to a function in the catalog of the object that stores the expression.
-   *
-   * @param identifier zero or more namespace levels followed by the function name
-   * @return a function reference
-   * @throws IllegalArgumentException if the identifier is null or has no function name
-   */
-  public static FunctionReference function(CatalogObjectIdentifier identifier) {
-    return new FunctionReference(null, identifier);
-  }
-
-  /**
    * Creates a reference to a function in a catalog.
    *
    * @param catalog a catalog name or a reserved name, like {@code iceberg_functions}; null refers
@@ -435,8 +388,8 @@ public class Expressions {
    * @return a function reference
    * @throws IllegalArgumentException if the identifier is null or has no function name
    */
-  public static FunctionReference function(String catalog, CatalogObjectIdentifier identifier) {
-    return new FunctionReference(catalog, identifier);
+  public static FunctionReference function(String catalog, String... identifier) {
+    return new FunctionReference(catalog, CatalogObjectIdentifier.of(identifier));
   }
 
   /**
@@ -447,8 +400,9 @@ public class Expressions {
    * @param <T> the Java type produced by the function
    * @return an unbound function call
    */
-  public static <T> UnboundApply<T> apply(FunctionReference function, Expression... arguments) {
-    return new UnboundApply<>(function, Lists.newArrayList(arguments));
+  public static <T> UnboundApply<T, ?> apply(FunctionReference function, Expression... arguments) {
+    // TODO: replace named transforms with UnboundTransform
+    return new UnboundApplyFunction<>(function, Lists.newArrayList(arguments));
   }
 
   /**
@@ -467,7 +421,7 @@ public class Expressions {
    * Create a {@link Literal} from a microsecond value.
    *
    * @param micros a timestamp in microseconds from the unix epoch
-   * @return a {@code timestamp} literal representing the timestamp
+   * @return a literal representing the timestamp
    */
   public static Literal<Long> micros(long micros) {
     return new Literals.TimestampLiteral(micros);
@@ -477,7 +431,7 @@ public class Expressions {
    * Create a {@link Literal} from a millisecond value.
    *
    * @param millis a timestamp in milliseconds from the unix epoch
-   * @return a {@code timestamp} literal representing the timestamp
+   * @return a literal representing the timestamp
    */
   public static Literal<Long> millis(long millis) {
     return new Literals.TimestampLiteral(millis * 1000);
@@ -487,7 +441,7 @@ public class Expressions {
    * Create a {@link Literal} from a nanosecond value.
    *
    * @param nanos a timestamp in nanoseconds from the unix epoch
-   * @return a {@code timestamp_ns} literal representing the timestamp
+   * @return a literal representing the timestamp
    */
   public static Literal<Long> nanos(long nanos) {
     return new Literals.TimestampNanoLiteral(nanos);

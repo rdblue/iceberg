@@ -18,15 +18,20 @@
  */
 package org.apache.iceberg.expressions;
 
+import java.util.List;
+import org.apache.iceberg.Schema;
+import org.apache.iceberg.catalog.CatalogObjectIdentifier;
 import org.apache.iceberg.exceptions.ValidationException;
 import org.apache.iceberg.transforms.Transform;
 import org.apache.iceberg.types.Types;
 
-public class UnboundTransform<S, T> implements UnboundTerm<T>, Term {
+public class UnboundTransform<S, T> implements UnboundApply<T, BoundTerm<T>>, UnboundTerm<T> {
+  private final FunctionReference function;
   private final NamedReference<S> ref;
   private final Transform<S, T> transform;
 
   UnboundTransform(NamedReference<S> ref, Transform<S, T> transform) {
+    this.function = toFunctionReference(transform);
     this.ref = ref;
     this.transform = transform;
   }
@@ -41,8 +46,25 @@ public class UnboundTransform<S, T> implements UnboundTerm<T>, Term {
   }
 
   @Override
+  public FunctionReference function() {
+    return function;
+  }
+
+  @Override
+  public List<Expression> arguments() {
+    return List.of(ref);
+  }
+
+  /** Needed to avoid breaking binary compatibility. */
+  @Override
   public BoundTransform<S, T> bind(Types.StructType struct, boolean caseSensitive) {
-    BoundReference<S> boundRef = ref.bind(struct, caseSensitive);
+    return bind(struct.asSchema(), caseSensitive, IcebergFunctions.INSTANCE);
+  }
+
+  @Override
+  public BoundTransform<S, T> bind(
+      Schema schema, boolean caseSensitive, FunctionBinder functionBinder) {
+    BoundReference<S> boundRef = ref.bind(schema, caseSensitive, functionBinder);
 
     try {
       ValidationException.check(
@@ -63,5 +85,10 @@ public class UnboundTransform<S, T> implements UnboundTerm<T>, Term {
   @Override
   public String toString() {
     return transform + "(" + ref + ")";
+  }
+
+  private static FunctionReference toFunctionReference(Transform<?, ?> transform) {
+    return new FunctionReference(
+        IcebergFunctions.CATALOG, CatalogObjectIdentifier.of(transform.toString()));
   }
 }

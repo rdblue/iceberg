@@ -33,6 +33,7 @@ import org.apache.iceberg.util.SerializableFunction;
  * @param <T> the Java type returned by the function
  */
 public class BoundFunctionReference<T> implements Serializable {
+  // TODO: review me!
   private final String catalog;
   private final CatalogObjectIdentifier identifier;
   private final Type type;

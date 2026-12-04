@@ -18,20 +18,20 @@
  */
 package org.apache.iceberg.expressions;
 
-public class Or implements Expression {
-  private final Expression left;
-  private final Expression right;
+public class Or implements BooleanExpression, BinaryExpression<BooleanExpression> {
+  private final BooleanExpression left;
+  private final BooleanExpression right;
 
-  Or(Expression left, Expression right) {
+  Or(BooleanExpression left, BooleanExpression right) {
     this.left = left;
     this.right = right;
   }
 
-  public Expression left() {
+  public BooleanExpression left() {
     return left;
   }
 
-  public Expression right() {
+  public BooleanExpression right() {
     return right;
   }
 
@@ -52,9 +52,9 @@ public class Or implements Expression {
   }
 
   @Override
-  public Expression negate() {
+  public BooleanExpression negate() {
     // not(or(a, b)) => and(not(a), not(b))
-    return Expressions.and(left.negate(), right.negate());
+    return new And(left.negate(), right.negate());
   }
 
   @Override

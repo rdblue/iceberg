@@ -30,7 +30,7 @@ import org.apache.iceberg.util.SerializableFunction;
 class IcebergFunctions implements FunctionBinder {
   static final IcebergFunctions INSTANCE = new IcebergFunctions();
 
-  private static final String CATALOG = "iceberg_functions";
+  static final String CATALOG = "iceberg_functions";
 
   private IcebergFunctions() {}
 
