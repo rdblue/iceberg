@@ -19,13 +19,16 @@
 package org.apache.iceberg.expressions;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.apache.iceberg.Schema;
-import org.apache.iceberg.catalog.CatalogObjectIdentifier;
 import org.apache.iceberg.exceptions.ValidationException;
 import org.apache.iceberg.transforms.Transform;
 import org.apache.iceberg.types.Types;
 
 public class UnboundTransform<S, T> implements UnboundApply<T, BoundTerm<T>>, UnboundTerm<T> {
+  private static final Pattern TRANSFORM_WITH_WIDTH = Pattern.compile("(\\w+)\\[(\\d+)\\]");
+
   private final FunctionReference function;
   private final UnboundReference<S> ref;
   private final Transform<S, T> transform;
@@ -80,7 +83,7 @@ public class UnboundTransform<S, T> implements UnboundApply<T, BoundTerm<T>>, Un
           transform, boundRef.type(), ref.name());
     }
 
-    return new BoundTransform<>(boundRef, transform);
+    return new BoundTransform<>(boundRef, transform, function);
   }
 
   @Override
@@ -90,6 +93,15 @@ public class UnboundTransform<S, T> implements UnboundApply<T, BoundTerm<T>>, Un
 
   private static FunctionReference toFunctionReference(Transform<?, ?> transform) {
     return new FunctionReference(
-        IcebergFunctions.CATALOG, CatalogObjectIdentifier.of(transform.toString()));
+        IcebergFunctions.CATALOG, removeTransformParam(transform.toString()));
+  }
+
+  static String removeTransformParam(String name) {
+    Matcher hasWidth = TRANSFORM_WITH_WIDTH.matcher(name);
+    if (hasWidth.matches()) {
+      return hasWidth.group(1);
+    }
+
+    return name;
   }
 }

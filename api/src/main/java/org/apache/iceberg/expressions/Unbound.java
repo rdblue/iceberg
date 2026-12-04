@@ -61,7 +61,9 @@ public interface Unbound<T, B extends Object & Expression> {
    * @throws ValidationException if literals do not match bound references, or if comparison on
    *     expression is invalid
    */
-  B bind(Schema schema, boolean caseSensitive, FunctionBinder functionBinder);
+  default B bind(Schema schema, boolean caseSensitive, FunctionBinder functionBinder) {
+    throw new UnsupportedOperationException(getClass().getSimpleName() + "does not implement bind");
+  }
 
   /**
    * Returns this expression's underlying reference.

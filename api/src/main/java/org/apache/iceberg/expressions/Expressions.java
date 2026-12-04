@@ -20,7 +20,6 @@ package org.apache.iceberg.expressions;
 
 import java.util.List;
 import java.util.stream.Stream;
-import org.apache.iceberg.catalog.CatalogObjectIdentifier;
 import org.apache.iceberg.expressions.Expression.Operation;
 import org.apache.iceberg.relocated.com.google.common.base.Preconditions;
 import org.apache.iceberg.relocated.com.google.common.collect.Lists;
@@ -395,7 +394,7 @@ public class Expressions {
    * @throws IllegalArgumentException if the identifier is null or has no function name
    */
   public static FunctionReference function(String catalog, String... identifier) {
-    return new FunctionReference(catalog, CatalogObjectIdentifier.of(identifier));
+    return new FunctionReference(catalog, identifier);
   }
 
   /**
@@ -409,8 +408,7 @@ public class Expressions {
   @SuppressWarnings("unchecked")
   public static <S, T> UnboundValueExpression<T, ?> apply(
       FunctionReference function, Expression... arguments) {
-    if (IcebergFunctions.CATALOG.equals(function.catalog())
-        && function.identifier().length() == 1) {
+    if (IcebergFunctions.CATALOG.equals(function.catalog()) && function.identifier().length == 1) {
       if ("bucket".equalsIgnoreCase(function.name()) && arguments.length == 2) {
         Integer numBuckets = asInt(arguments[0]);
         UnboundReference<S> ref = asRef(arguments[1]);

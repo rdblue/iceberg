@@ -425,17 +425,9 @@ public class ExpressionParser {
     } else if (expr instanceof Reference<?> ref) {
       reference(ref, gen);
     } else if (expr instanceof UnboundApply<?, ?> apply) {
-      apply(
-          apply.function().catalog(),
-          apply.function().identifier().levels(),
-          apply.arguments(),
-          gen);
+      apply(apply.function().catalog(), apply.function().identifier(), apply.arguments(), gen);
     } else if (expr instanceof BoundApply<?> apply) {
-      apply(
-          apply.function().catalog(),
-          apply.function().identifier().levels(),
-          apply.arguments(),
-          gen);
+      apply(apply.function().catalog(), apply.function().identifier(), apply.arguments(), gen);
     } else {
       throw new UnsupportedOperationException("Cannot write unsupported value expression: " + expr);
     }

@@ -26,7 +26,7 @@ import org.apache.iceberg.relocated.com.google.common.base.Preconditions;
  * <p>This is not the same as a predicate in the expressions spec because it predates the spec. The
  * equivalent of predicate in the expressions spec is {@link BooleanExpression}.
  *
- * @param <T> the Java type of values produced by this expression
+ * @param <T> the Java type of values tested or compared by this predicate
  * @param <C> the Java type of terms in this expression
  * @param <V> the Java type of value expressions in this expression
  */

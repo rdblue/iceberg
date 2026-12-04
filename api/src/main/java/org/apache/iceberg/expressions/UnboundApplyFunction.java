@@ -59,6 +59,7 @@ public class UnboundApplyFunction<T> implements UnboundApply<T, BoundApplyFuncti
   }
 
   @Override
+  @SuppressWarnings("unchecked")
   public BoundApplyFunction<T> bind(
       Schema schema, boolean caseSensitive, FunctionBinder functionBinder) {
     List<Expression> boundArguments = Lists.newArrayListWithExpectedSize(arguments.size());
@@ -66,9 +67,9 @@ public class UnboundApplyFunction<T> implements UnboundApply<T, BoundApplyFuncti
       boundArguments.add(bindArgument(argument, schema, caseSensitive, functionBinder));
     }
 
-    BoundFunctionReference<?> resolved = functionBinder.apply(functionReference, boundArguments);
+    Function<T> resolved = (Function<T>) functionBinder.apply(functionReference, boundArguments);
     ValidationException.check(resolved != null, "Cannot resolve function: %s", functionReference);
-    return new BoundApplyFunction<>(resolved, boundArguments);
+    return new BoundApplyFunction<>(functionReference, resolved, boundArguments);
   }
 
   private static Expression bindArgument(

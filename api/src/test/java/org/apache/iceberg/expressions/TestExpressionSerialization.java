@@ -20,12 +20,14 @@ package org.apache.iceberg.expressions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import org.apache.iceberg.Schema;
 import org.apache.iceberg.TestHelpers;
 import org.apache.iceberg.expressions.Expression.Operation;
 import org.apache.iceberg.relocated.com.google.common.collect.Streams;
+import org.apache.iceberg.types.Type;
 import org.apache.iceberg.types.Types;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -33,8 +35,12 @@ import org.junit.jupiter.params.provider.MethodSource;
 public class TestExpressionSerialization {
   private static final FunctionBinder INT_BINDER =
       (function, args) ->
-          new BoundFunctionReference<>(
-              function.catalog(), function.identifier(), Types.IntegerType.get());
+          new Function<Integer>() {
+            @Override
+            public Type resultType() {
+              return Types.IntegerType.get();
+            }
+          };
 
   private static final FunctionReference BUCKET_FUNC =
       Expressions.function("iceberg_functions", "bucket");
@@ -248,11 +254,8 @@ public class TestExpressionSerialization {
   }
 
   private static boolean equals(FunctionReference left, FunctionReference right) {
-    return left.catalog().equals(right.catalog()) && left.identifier().equals(right.identifier());
-  }
-
-  private static boolean equals(BoundFunctionReference left, BoundFunctionReference right) {
-    return left.catalog().equals(right.catalog()) && left.identifier().equals(right.identifier());
+    return left.catalog().equals(right.catalog())
+        && Arrays.equals(left.identifier(), right.identifier());
   }
 
   private static boolean equals(List<Expression> left, List<Expression> right) {

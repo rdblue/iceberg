@@ -27,7 +27,7 @@ import java.util.List;
  * @param <T> type returned by applying the function
  */
 interface BoundApply<T> extends Apply, BoundValueExpression<T> {
-  BoundFunctionReference<?> function();
+  FunctionReference function();
 
   List<Expression> arguments();
 }

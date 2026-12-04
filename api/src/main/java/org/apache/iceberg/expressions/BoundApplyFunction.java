@@ -27,17 +27,19 @@ import org.apache.iceberg.types.Type;
 public class BoundApplyFunction<T> implements BoundApply<T> {
   private static final Joiner COMMA = Joiner.on(", ");
 
-  private final BoundFunctionReference<?> functionReference;
+  private final FunctionReference reference;
+  private final Function<T> impl;
   private final List<Expression> arguments;
 
-  BoundApplyFunction(BoundFunctionReference<?> functionReference, List<Expression> arguments) {
-    this.functionReference = functionReference;
+  BoundApplyFunction(FunctionReference reference, Function<T> impl, List<Expression> arguments) {
+    this.reference = reference;
+    this.impl = impl;
     this.arguments = arguments;
   }
 
   @Override
-  public BoundFunctionReference<?> function() {
-    return functionReference;
+  public FunctionReference function() {
+    return reference;
   }
 
   @Override
@@ -47,13 +49,13 @@ public class BoundApplyFunction<T> implements BoundApply<T> {
 
   @Override
   public Type type() {
-    return functionReference.type();
+    return impl.resultType();
   }
 
   @Override
   public boolean isEquivalentTo(Expression other) {
     if (other instanceof BoundApplyFunction<?> apply) {
-      return functionReference.equals(apply.functionReference)
+      return reference.equals(apply.reference)
           && Streams.zip(arguments.stream(), apply.arguments.stream(), Expression::isEquivalentTo)
               .allMatch(Boolean::valueOf);
     }
@@ -68,6 +70,6 @@ public class BoundApplyFunction<T> implements BoundApply<T> {
 
   @Override
   public String toString() {
-    return functionReference + "(" + COMMA.join(arguments) + ")";
+    return reference + "(" + COMMA.join(arguments) + ")";
   }
 }
