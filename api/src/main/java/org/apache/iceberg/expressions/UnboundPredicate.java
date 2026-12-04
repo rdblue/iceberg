@@ -91,6 +91,7 @@ public class UnboundPredicate<T> extends Predicate<T, UnboundTerm<T>, UnboundVal
    * @return a child value expression
    * @throws IllegalArgumentException if this predicate is a comparison
    */
+  @Override
   UnboundValueExpression<T, ?> child() {
     return super.child();
   }
@@ -110,27 +111,6 @@ public class UnboundPredicate<T> extends Predicate<T, UnboundTerm<T>, UnboundVal
   }
 
   /**
-   * Bind this UnboundPredicate.
-   *
-   * <p>Declared explicitly so that this class keeps the {@code Expression bind(StructType,
-   * boolean)} method signature from 1.12.0 for binary compatibility.
-   *
-   * @param struct The {@link StructType struct type} to resolve references by name.
-   * @param caseSensitive A boolean flag to control whether the bind should enforce case
-   *     sensitivity.
-   * @return an {@link Expression}
-   * @throws ValidationException if literals do not match bound references, or if comparison on
-   *     expression is invalid
-   * @deprecated will be removed in 2.0.0; use {@link #bind(Schema, boolean, FunctionBinder)}
-   *     instead.
-   */
-  @Deprecated
-  @Override
-  public Expression bind(StructType struct, boolean caseSensitive) {
-    return bind(struct.asSchema(), caseSensitive, IcebergFunctions.INSTANCE);
-  }
-
-  /**
    * Bind this UnboundPredicate, using a function binder to resolve function applications.
    *
    * <p>Operands that are already bound are used as they are.
@@ -143,6 +123,7 @@ public class UnboundPredicate<T> extends Predicate<T, UnboundTerm<T>, UnboundVal
    * @throws ValidationException if literals do not match bound references, or if comparison on
    *     expression is invalid
    */
+  @Override
   public BooleanExpression bind(
       Schema schema, boolean caseSensitive, FunctionBinder functionBinder) {
     Preconditions.checkNotNull(functionBinder, "Function binder cannot be null");

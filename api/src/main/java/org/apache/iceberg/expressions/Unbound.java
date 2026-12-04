@@ -28,6 +28,7 @@ import org.apache.iceberg.types.Types;
  * @param <T> the Java type of values produced by this node
  * @param <B> the Java type of expressions produced by binding this expression
  */
+@SuppressWarnings("ExtendsObject")
 public interface Unbound<T, B extends Object & Expression> {
   // B extends Object & Expression to maintain binary compatibility with bind -> Object
 

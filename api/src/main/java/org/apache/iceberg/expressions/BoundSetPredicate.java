@@ -22,7 +22,8 @@ import java.util.Set;
 import org.apache.iceberg.relocated.com.google.common.base.Joiner;
 import org.apache.iceberg.relocated.com.google.common.base.Preconditions;
 
-public class BoundSetPredicate<T> extends BoundPredicate<T> {
+public class BoundSetPredicate<T> extends BoundPredicate<T>
+    implements UnaryExpression<ValueExpression> {
   private static final Joiner COMMA = Joiner.on(", ");
   private final Set<T> literalSet;
 
@@ -35,6 +36,7 @@ public class BoundSetPredicate<T> extends BoundPredicate<T> {
     this.literalSet = literals;
   }
 
+  @Override
   public BoundValueExpression<T> child() {
     return super.child();
   }

@@ -25,6 +25,7 @@ public class Not implements BooleanExpression, UnaryExpression<BooleanExpression
     this.child = child;
   }
 
+  @Override
   public BooleanExpression child() {
     return child;
   }

@@ -27,10 +27,12 @@ public class Or implements BooleanExpression, BinaryExpression<BooleanExpression
     this.right = right;
   }
 
+  @Override
   public BooleanExpression left() {
     return left;
   }
 
+  @Override
   public BooleanExpression right() {
     return right;
   }

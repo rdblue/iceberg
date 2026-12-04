@@ -41,6 +41,7 @@ public class IdReference<T> implements UnboundReference<T> {
     return fieldId;
   }
 
+  @Override
   public BoundReference<T> bind(
       Schema schema, boolean caseSensitive, FunctionBinder functionBinder) {
     Types.NestedField field = schema.findField(fieldId);

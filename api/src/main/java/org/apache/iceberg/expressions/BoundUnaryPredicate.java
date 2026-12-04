@@ -21,7 +21,8 @@ package org.apache.iceberg.expressions;
 import org.apache.iceberg.relocated.com.google.common.base.Preconditions;
 import org.apache.iceberg.util.NaNUtil;
 
-public class BoundUnaryPredicate<T> extends BoundPredicate<T> {
+public class BoundUnaryPredicate<T> extends BoundPredicate<T>
+    implements UnaryExpression<ValueExpression> {
   BoundUnaryPredicate(Operation op, BoundValueExpression<T> child) {
     super(op, child);
     Preconditions.checkNotNull(child, "Child expression cannot be null");
@@ -37,6 +38,7 @@ public class BoundUnaryPredicate<T> extends BoundPredicate<T> {
     return true;
   }
 
+  @Override
   public BoundValueExpression<T> child() {
     return super.child();
   }

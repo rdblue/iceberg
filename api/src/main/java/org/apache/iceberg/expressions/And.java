@@ -27,10 +27,12 @@ public class And implements BooleanExpression, BinaryExpression<BooleanExpressio
     this.right = right;
   }
 
+  @Override
   public BooleanExpression left() {
     return left;
   }
 
+  @Override
   public BooleanExpression right() {
     return right;
   }
