@@ -402,7 +402,7 @@ public class Expressions {
    * @return an unbound function call
    */
   @SuppressWarnings("unchecked")
-  public static <S, T> UnboundApply<T, ?> apply(
+  public static <S, T> UnboundValueExpression<T, ?> apply(
       FunctionReference function, Expression... arguments) {
     if (IcebergFunctions.CATALOG.equals(function.catalog())
         && function.identifier().length() == 1) {
@@ -412,11 +412,18 @@ public class Expressions {
         if (numBuckets != null && ref != null) {
           return (UnboundApply<T, ?>) new UnboundTransform<>(ref, Transforms.bucket(numBuckets));
         }
-      } else if ("truncate".equals(function.name())) {
+      } else if ("truncate".equals(function.name()) && arguments.length == 2) {
         Integer width = asInt(arguments[0]);
         UnboundReference<T> ref = asRef(arguments[1]);
         if (width != null && ref != null) {
           return new UnboundTransform<>(ref, Transforms.truncate(width));
+        }
+      } else if ("extract".equals(function.name()) && arguments.length == 3) {
+        UnboundReference<T> ref = asRef(arguments[0]);
+        String path = asString(arguments[1]);
+        String type = asString(arguments[2]);
+        if (ref != null && path != null && type != null) {
+          return new UnboundExtract<>(ref, path, type);
         }
       } else if (arguments.length == 1) {
         UnboundReference<S> ref = asRef(arguments[0]);
@@ -433,6 +440,14 @@ public class Expressions {
   private static Integer asInt(Expression expr) {
     if (expr instanceof Literals.IntegerLiteral lit) {
       return lit.value();
+    }
+
+    return null;
+  }
+
+  private static String asString(Expression expr) {
+    if (expr instanceof Literals.StringLiteral lit) {
+      return lit.value().toString();
     }
 
     return null;

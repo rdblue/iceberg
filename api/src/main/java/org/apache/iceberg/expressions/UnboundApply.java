@@ -26,7 +26,7 @@ import java.util.List;
  *
  * @param <T> the Java type of values produced by the function call
  */
-public interface UnboundApply<T, B extends BoundValueExpression<T>>
+interface UnboundApply<T, B extends BoundValueExpression<T>>
     extends Apply, UnboundValueExpression<T, B> {
   FunctionReference function();
 

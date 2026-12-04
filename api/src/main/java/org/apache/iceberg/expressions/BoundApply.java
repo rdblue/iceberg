@@ -26,7 +26,7 @@ import java.util.List;
  *
  * @param <T> type returned by applying the function
  */
-public interface BoundApply<T> extends Apply, BoundValueExpression<T> {
+interface BoundApply<T> extends Apply, BoundValueExpression<T> {
   BoundFunctionReference<?> function();
 
   List<Expression> arguments();

@@ -807,7 +807,7 @@ public class ExpressionParser {
     throw new IllegalArgumentException("Cannot parse reference without id or name: " + node);
   }
 
-  private static <T> UnboundApply<T, ?> apply(JsonNode node, Schema schema) {
+  private static <T> UnboundValueExpression<T, ?> apply(JsonNode node, Schema schema) {
     FunctionReference function = functionReference(JsonUtil.get(FUNCTION, node));
     JsonNode argumentsNode = JsonUtil.get(ARGUMENTS, node);
     Preconditions.checkArgument(

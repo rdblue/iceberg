@@ -28,12 +28,12 @@ import org.apache.iceberg.types.Types;
 public class UnboundExtract<T> implements UnboundApply<T, BoundTerm<T>>, UnboundTerm<T> {
   private static final FunctionReference EXTRACT =
       Expressions.function("iceberg_catalog", "extract");
-  private final NamedReference<?> ref;
+  private final UnboundReference<?> ref;
   private final String path;
   private final Type.PrimitiveType type;
   private final List<Expression> arguments;
 
-  public UnboundExtract(NamedReference<?> ref, String path, String type) {
+  public UnboundExtract(UnboundReference<?> ref, String path, String type) {
     this.ref = ref;
     this.path = path;
     this.type = Types.fromPrimitiveString(type);
@@ -44,7 +44,8 @@ public class UnboundExtract<T> implements UnboundApply<T, BoundTerm<T>>, Unbound
 
   @Override
   public BoundTerm<T> bind(Schema schema, boolean caseSensitive, FunctionBinder functionBinder) {
-    BoundReference<?> boundRef = ref.bind(schema, caseSensitive, functionBinder);
+    BoundReference<?> boundRef =
+        (BoundReference<?>) ref.bind(schema, caseSensitive, functionBinder);
     ValidationException.check(
         Types.VariantType.get().equals(boundRef.type()),
         "Cannot bind extract, not a variant: %s",
@@ -56,7 +57,7 @@ public class UnboundExtract<T> implements UnboundApply<T, BoundTerm<T>>, Unbound
 
   @Override
   public NamedReference<?> ref() {
-    return ref;
+    return ref instanceof NamedReference ? (NamedReference<?>) ref : null;
   }
 
   public String path() {
